@@ -166,20 +166,20 @@ tr:last-child td{border-bottom:0}
   .kpi .val{font-size:30px}
   .bar{grid-template-columns:minmax(0,110px) minmax(0,1fr) 56px}
   .source{align-items:flex-start}.source .dot{margin-top:4px}
-  /* tabla de abiertas como tarjetas */
+  /* tabla de abiertas como tarjetas (no aplica a la grilla del plan) */
   .tablewrap{overflow:visible}
-  table{min-width:0}
-  thead{display:none}
-  table,tbody,tr,td{display:block;width:100%}
-  tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
-  tr:last-child{border-bottom:0}
-  td{padding:0;border:0;display:flex;justify-content:space-between;gap:12px;grid-column:1/-1;min-width:0}
-  td::before{content:attr(data-label);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;flex:none}
-  td[data-label="OT"]{grid-column:1;font-size:13px}
-  td[data-label="OT"]::before,td[data-label="SLA"]::before{content:none}
-  td[data-label="SLA"]{grid-column:2;grid-row:1;justify-content:flex-end}
-  td>span:not(.chip){text-align:right}
-  td.empty{display:block}td.empty::before{content:none}
+  .tablewrap table{min-width:0}
+  .tablewrap thead{display:none}
+  .tablewrap table,.tablewrap tbody,.tablewrap tr,.tablewrap td{display:block;width:100%}
+  .tablewrap tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .tablewrap tr:last-child{border-bottom:0}
+  .tablewrap td{padding:0;border:0;display:flex;justify-content:space-between;gap:12px;grid-column:1/-1;min-width:0}
+  .tablewrap td::before{content:attr(data-label);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;flex:none}
+  .tablewrap td[data-label="OT"]{grid-column:1;font-size:13px}
+  .tablewrap td[data-label="OT"]::before,.tablewrap td[data-label="SLA"]::before{content:none}
+  .tablewrap td[data-label="SLA"]{grid-column:2;grid-row:1;justify-content:flex-end}
+  .tablewrap td>span:not(.chip){text-align:right}
+  .tablewrap td.empty{display:block}.tablewrap td.empty::before{content:none}
 }
 
 /* Celular muy angosto */
@@ -292,9 +292,84 @@ button.gt{cursor:pointer}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:60;
   background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:6px;font-size:13px;font-weight:600;max-width:calc(100% - 32px)}
 
-@media (max-width:1100px){.gsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- plan anual ---------- */
+.pbarra{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+.pbarra .gf{display:grid;gap:4px;flex:1 1 150px;min-width:0}
+.pbarra select,.gbar select{width:100%;min-width:0}
+.pbarra .gf.q{flex:2 1 220px}
+.pbarra .gf.sm{flex:0 1 110px}
+.pbarra .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.chk input{width:auto;min-height:0;margin:0;accent-color:var(--accent)}
+.lnk{border:0;background:none;color:var(--accent);font-weight:600;padding:4px 0}
+.psum{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pnote{font-size:12px;color:var(--muted);margin:0}
+.pbar{width:100%;background:none;border:0;border-radius:4px;padding:3px 4px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.pbar:hover{background:var(--bg)}
+.pbar .k{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bar.pbar{grid-template-columns:minmax(0,230px) minmax(0,1fr) 92px}
+.plegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);align-items:center}
+.plegend span{display:inline-flex;align-items:center;gap:6px}
+.plegend .pc{width:18px;height:18px;font-size:11px;cursor:default}
+.pgwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;max-height:calc(100vh - 120px)}
+.pgrid{min-width:900px;font-size:13px;border-collapse:separate;border-spacing:0}
+.pgrid th{position:sticky;top:0;background:var(--surface);z-index:2;text-align:center;padding:8px 2px}
+.pgrid th.ptask{text-align:left;padding-left:12px;z-index:3;left:0}
+.pgrid td{padding:4px 2px;text-align:center;vertical-align:middle;border-bottom:1px solid var(--line)}
+.pgrid td.ptask{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left;padding:6px 10px 6px 12px;width:330px;max-width:330px;border-right:1px solid var(--line)}
+.pgrid th.cur,.pgrid td.cur{background:var(--accent-soft)}
+.pgrid tr.pgrp td{background:var(--bg);padding:10px 12px;position:sticky;left:0}
+.pgrid tr.pgrp td b{font-family:var(--f-display);font-size:17px;font-weight:600;margin-right:10px}
+.pgrid tr.pgrp td span{font-size:12px;color:var(--muted)}
+.pgrid tr.inact td{opacity:.55}
+.pt{display:grid;gap:2px;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;width:100%}
+.pt b{font-weight:600;font-size:13px;line-height:1.3}
+.pt span{font-size:12px;color:var(--muted);display:block}
+.pt .tb,.pmain .tb{display:inline-block;margin-right:6px;vertical-align:1px}
+.pt:hover b{color:var(--accent)}
+.pc{width:26px;height:26px;border-radius:6px;border:1.5px solid var(--line);background:var(--surface);padding:0;font-size:13px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.pc.s-prog{border-color:var(--muted);border-style:dashed}
+.pc.s-mes{border-color:var(--accent);border-width:2px}
+.pc.s-ok{background:var(--good);border-color:var(--good);color:var(--surface)}
+.pc.s-proc{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.pc.s-no{background:var(--crit);border-color:var(--crit);color:var(--surface)}
+.pc.s-rep{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.pc.s-venc{background:var(--crit-soft);border-color:var(--crit);color:var(--crit)}
+.plist{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pgh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--bg);font-family:var(--f-display);font-size:17px;font-weight:600;border-top:1px solid var(--line)}
+.pgh:first-child{border-top:0}
+.pgh span{font-family:var(--f-body);font-size:12px;color:var(--muted)}
+.pitem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.pmain{display:grid;gap:2px;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.pmain b{font-weight:600;line-height:1.3}
+.pmain span{font-size:12px;color:var(--muted);display:block}
+.pdone{font-size:12px;padding:5px 10px;white-space:nowrap}
+.mchips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mchips button{padding:6px 0;font-size:13px}
+.mchips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.schips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.schips .lnk{grid-column:1/-1;justify-self:start}
+.seg5{display:flex;flex-wrap:wrap;gap:6px;border:0;border-radius:0;overflow:visible}
+.seg5 button{flex:1 1 auto;border:1px solid var(--line)!important;border-radius:6px;padding:8px 10px}
+.mact .lnk{margin-right:auto}
+
+@media (max-width:1100px){.gsum{grid-template-columns:repeat(2,minmax(0,1fr))}.psum{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:820px){.view{gap:12px}.kanban{gap:8px}.klist{padding:8px}}
 @media (max-width:640px){
+  .psum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pbarra .gf.q{flex-basis:100%}
+  .pbarra .gf,.pbarra .gf.sm{flex:1 1 calc(50% - 5px)}
+  .pbarra .acts{flex:1 1 100%}
+  .pbarra .acts .segv{flex:1}
+  .bar.pbar{grid-template-columns:minmax(0,1fr) auto}
+  .psum .kpi:last-child{grid-column:1/-1;border-left:0}
+  .bar.pbar .track{grid-column:1/-1;grid-row:2}
+  .pgrid td.ptask{width:190px;max-width:190px;padding-left:8px}
+  .pgrid th.ptask{padding-left:8px}
+  .pgrid{min-width:640px}
+  .pgrid .pt span .tb{display:none}
+  .schips{grid-template-columns:minmax(0,1fr)}
+  .mchips{grid-template-columns:repeat(4,minmax(0,1fr))}
   .gbar .gf.q{flex-basis:100%}
   .gbar .gf:not(.q){flex:1 1 calc(50% - 5px)}
   .segv{flex:1 1 100%}.segv button{flex:1}
@@ -309,7 +384,8 @@ button.gt{cursor:pointer}
   .modal{align-items:flex-end;padding:0}
   .mbox{border-radius:12px 12px 0 0;max-height:92%;padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}
   .mform{grid-template-columns:minmax(0,1fr)}
-  .tabs button{flex:1}
+  .tabs button{flex:1;font-size:16px;padding:10px 4px;white-space:nowrap}
+  .tabs .cnt{margin-left:4px}
 }
 @media (orientation:landscape) and (max-height:500px){
   .gsum{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -317,6 +393,7 @@ button.gt{cursor:pointer}
   .modal{align-items:center;padding:8px}
   .mbox{max-height:100%;border-radius:10px}
 }
+@media (pointer:coarse){.pc{width:32px;height:32px}.pdone{min-height:40px}.chk{min-height:36px}}
 @media (pointer:coarse){input,textarea{font-size:16px;min-height:44px}.mv{min-height:36px;font-size:13px}.seg3 button,.segv button{min-height:44px}}
 </style>
 
@@ -346,6 +423,7 @@ button.gt{cursor:pointer}
   <nav class="tabs" role="tablist" aria-label="Vistas">
     <button id="tabKpi" role="tab" type="button" aria-selected="true" aria-controls="viewKpi">Indicadores</button>
     <button id="tabGes" role="tab" type="button" aria-selected="false" aria-controls="viewGes">Gestión<span class="cnt" id="tabCnt"></span></button>
+    <button id="tabPlan" role="tab" type="button" aria-selected="false" aria-controls="viewPlan">Plan anual<span class="cnt" id="tabPCnt"></span></button>
   </nav>
 
   <div class="view" id="viewKpi" role="tabpanel">
@@ -423,6 +501,35 @@ button.gt{cursor:pointer}
       </table></div>
     </section>
   </div>
+
+  <div class="view" id="viewPlan" role="tabpanel" hidden>
+    <section class="pbarra" aria-label="Filtros del plan">
+      <div class="gf sm"><label for="pAnio" class="eyebrow">Año</label><select id="pAnio"></select></div>
+      <div class="gf"><label for="pServ" class="eyebrow">Servicio</label><select id="pServ"></select></div>
+      <div class="gf"><label for="pCat" class="eyebrow">Categoría</label><select id="pCat"></select></div>
+      <div class="gf q"><label for="pq" class="eyebrow">Buscar</label><input id="pq" type="search" placeholder="Equipo, tarea, responsable…" autocomplete="off"></div>
+      <div class="gf sm" id="pMesF"><label for="pMes" class="eyebrow">Mes</label><select id="pMes"></select></div>
+      <div class="acts">
+        <div class="segv" role="group" aria-label="Forma de ver"><button id="pVAnio" type="button" aria-pressed="true">Año</button><button id="pVMes" type="button" aria-pressed="false">Mes</button></div>
+        <label class="chk"><input type="checkbox" id="pInact"> Ver inactivas</label>
+        <button id="pNew" type="button" class="primary">+ Nueva tarea</button>
+      </div>
+    </section>
+    <p class="pnote" id="pNote">Plan de ejemplo: los cambios no se guardan. Con la planilla conectada se muestra el plan real.</p>
+    <section class="kpis psum" id="pSum" aria-label="Resumen del plan"></section>
+    <section class="panel" id="pServPanel">
+      <h2>Cumplimiento por servicio</h2>
+      <p class="note">Intervenciones realizadas sobre las programadas hasta la fecha. Tocá un servicio para ver su plan.</p>
+      <div class="bars" id="pServBars"></div>
+    </section>
+    <div class="plegend" aria-label="Referencias">
+      <span><span class="pc s-prog"></span>Programada</span><span><span class="pc s-mes"></span>Del mes</span>
+      <span><span class="pc s-proc">•</span>En proceso</span><span><span class="pc s-ok">✓</span>Realizada</span>
+      <span><span class="pc s-venc">!</span>Vencida</span><span><span class="pc s-rep">↻</span>Reprogramada</span><span><span class="pc s-no">✕</span>No realizada</span>
+    </div>
+    <div class="pgwrap" id="pGridWrap"><table class="pgrid" id="pGrid"></table></div>
+    <div class="plist" id="pList" hidden></div>
+  </div>
 </div>
 
 <div class="modal" id="modal" hidden>
@@ -448,6 +555,55 @@ button.gt{cursor:pointer}
     <div class="mact"><button id="mCancel" type="button">Cancelar</button><button id="mSave" type="button" class="primary">Guardar</button></div>
   </div>
 </div>
+<div class="modal" id="pmReg" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="prTitle">
+    <div class="mhead">
+      <div><span class="code" id="prId"></span><h3 id="prTitle"></h3><p id="prSub"></p></div>
+      <button type="button" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div class="mform">
+      <div class="full"><span class="eyebrow">Estado</span>
+        <div class="seg3 seg5" id="prEstado" role="group" aria-label="Estado">
+          <button type="button" data-v="Pendiente">Pendiente</button><button type="button" data-v="En proceso">En proceso</button>
+          <button type="button" data-v="Realizada">Realizada</button><button type="button" data-v="No realizada">No realizada</button>
+          <button type="button" data-v="Reprogramada">Reprogramada</button></div></div>
+      <div><label for="prFecha" class="eyebrow">Fecha de realización</label><input id="prFecha" type="date"></div>
+      <div><label for="prQuien" class="eyebrow">Realizó (persona o empresa)</label><input id="prQuien" list="dlAsig" autocomplete="off"></div>
+      <div><label for="prCosto" class="eyebrow">Costo real ($)</label><input id="prCosto" inputmode="decimal" placeholder="0"></div>
+      <div><label for="prObs" class="eyebrow">Observación</label><textarea id="prObs" rows="2"></textarea></div>
+      <div class="full" id="prClaveRow"><label for="prClave" class="eyebrow">Clave de gestión</label><input id="prClave" type="password" autocomplete="current-password"></div>
+    </div>
+    <p class="merr" id="prErr" hidden></p>
+    <div class="mact"><button type="button" class="lnk" id="prEdit">Editar tarea</button><button type="button" data-close>Cancelar</button><button type="button" class="primary" id="prSave">Guardar</button></div>
+  </div>
+</div>
+
+<div class="modal" id="pmTask" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="ptTitle">
+    <div class="mhead">
+      <div><span class="code" id="ptId"></span><h3 id="ptTitle">Nueva tarea</h3><p>Tarea del plan anual de mantenimiento</p></div>
+      <button type="button" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div class="mform">
+      <div class="full" id="ptServOne"><label for="ptServ" class="eyebrow">Servicio</label><select id="ptServ"></select></div>
+      <div class="full" id="ptServMany"><span class="eyebrow">Aplicar a los servicios</span><div class="schips" id="ptServs"></div></div>
+      <div><label for="ptCat" class="eyebrow">Categoría</label><select id="ptCat"></select></div>
+      <div><label for="ptEq" class="eyebrow">Equipo o sector</label><input id="ptEq" autocomplete="off" placeholder="Ej.: Cámara de frío 2"></div>
+      <div class="full"><label for="ptTarea" class="eyebrow">Tarea</label><input id="ptTarea" autocomplete="off" placeholder="Qué hay que hacer"></div>
+      <div><label for="ptFrec" class="eyebrow">Frecuencia</label><select id="ptFrec"></select></div>
+      <div><label for="ptIni" class="eyebrow">Mes de inicio</label><select id="ptIni"></select></div>
+      <div class="full"><span class="eyebrow">Meses programados</span><div class="mchips" id="ptMeses"></div></div>
+      <div><label for="ptResp" class="eyebrow">Responsable (persona o empresa)</label><input id="ptResp" list="dlAsig" autocomplete="off"></div>
+      <div><span class="eyebrow">Tipo</span><div class="seg3" id="ptTipo" role="group" aria-label="Tipo"><button type="button" data-v="Interno">Interno</button><button type="button" data-v="Externo">Externo</button></div></div>
+      <div><label for="ptCosto" class="eyebrow">Costo estimado por vez ($)</label><input id="ptCosto" inputmode="decimal" placeholder="0"></div>
+      <div style="align-content:end"><label class="chk"><input type="checkbox" id="ptActiva" checked> Tarea activa</label></div>
+      <div class="full"><label for="ptObs" class="eyebrow">Observaciones</label><textarea id="ptObs" rows="2"></textarea></div>
+      <div class="full" id="ptClaveRow"><label for="ptClave" class="eyebrow">Clave de gestión</label><input id="ptClave" type="password" autocomplete="current-password"></div>
+    </div>
+    <p class="merr" id="ptErr" hidden></p>
+    <div class="mact"><button type="button" data-close>Cancelar</button><button type="button" class="primary" id="ptSave">Guardar</button></div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
@@ -460,7 +616,7 @@ const CONFIG = {
   apiUrl: 'https://script.google.com/macros/s/AKfycbyQMyeTqdl4uRw2Wcu5V6u0jaqOfMZJR9w9vr1zBtFGqHWPPRvpH0opaaZj5VwpdCX0Hg/exec',       // URL de la aplicación web del Apps Script (termina en /exec). Necesaria para guardar la gestión.
   refrescoMin: 5
 };
-const SLA_DEF = { Urgente: 4, Alta: 24, Media: 72, Baja: 168 };
+const SLA_DEF = { Urgente: 12, Alta: 48, Media: 72, Baja: 168 };
 const PRIOS = ['Urgente', 'Alta', 'Media', 'Baja'];
 // =================================================
 
@@ -594,7 +750,7 @@ function sample() {
 
 // ---------- carga ----------
 async function load() {
-  if (!$('modal').hidden) return;          // no pisar una edición abierta
+  if ([...document.querySelectorAll('.modal')].some(m => !m.hidden)) return;   // no pisar una edición abierta
   if (CONFIG.apiUrl) {
     try {
       const res = await fetch(CONFIG.apiUrl + '?action=list&_=' + Date.now());
@@ -602,6 +758,7 @@ async function load() {
       if (!j.ok) throw new Error(j.error);
       RECORDS = (j.ots || []).filter(r => r['OT']).map(normalize);
       DEMO = false;
+      if (j.plan) { setPlan(j.plan, j.reg); PLAN_LIVE = true; }
       SOURCE = { live: true, text: `<b>Planilla en vivo.</b> ${RECORDS.length} órdenes · actualizado ${new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}` };
       return render();
     } catch (e) { /* si falla la aplicación web, se intenta leer la planilla directo */ }
@@ -773,6 +930,7 @@ function render() {
   }).join('') : '<tr><td colspan="7" class="empty">No hay órdenes abiertas en este filtro.</td></tr>';
   $('tabCnt').textContent = RECORDS.filter(r => !r.cerrada).length || '';
   renderGestion(D);
+  renderPlan();
 }
 
 
@@ -889,6 +1047,7 @@ async function save(payload) {
     if (!j.ok) { if (/clave/i.test(j.error || '')) store('mt_clave', null); return j; }
     store('mt_clave', clave);
     RECORDS = (j.ots || []).filter(r => r['OT']).map(normalize);
+    if (j.plan) setPlan(j.plan, j.reg);
     render();
     return j;
   } catch (e) {
@@ -954,13 +1113,14 @@ $('mSave').addEventListener('click', async () => {
 
 // ---------- interacción ----------
 function setView(v) {
-  const g = v === 'gestion';
-  $('viewKpi').hidden = g; $('viewGes').hidden = !g;
-  $('tabKpi').setAttribute('aria-selected', !g); $('tabGes').setAttribute('aria-selected', g);
+  const map = { kpi: ['viewKpi', 'tabKpi'], gestion: ['viewGes', 'tabGes'], plan: ['viewPlan', 'tabPlan'] };
+  if (!map[v]) v = 'kpi';
+  Object.entries(map).forEach(([k, [view, tab]]) => { $(view).hidden = k !== v; $(tab).setAttribute('aria-selected', k === v); });
   store('mt_view', v);
 }
 $('tabKpi').addEventListener('click', () => setView('kpi'));
 $('tabGes').addEventListener('click', () => setView('gestion'));
+$('tabPlan').addEventListener('click', () => setView('plan'));
 $('vKan').addEventListener('click', () => { GVIEW = 'kanban'; store('mt_gview', GVIEW); render(); });
 $('vLis').addEventListener('click', () => { GVIEW = 'lista'; store('mt_gview', GVIEW); render(); });
 ['gq', 'gAsig', 'gTipo'].forEach(id => $(id).addEventListener('input', render));
@@ -982,7 +1142,395 @@ document.addEventListener('dragover', e => { const l = e.target.closest && e.tar
 document.addEventListener('dragleave', e => { const l = e.target.closest && e.target.closest('.klist'); if (l && !l.contains(e.relatedTarget)) l.classList.remove('over'); });
 document.addEventListener('drop', e => { const l = e.target.closest && e.target.closest('.klist'); if (!l) return; e.preventDefault(); l.classList.remove('over'); quickMove(e.dataTransfer.getData('text/plain'), l.dataset.drop); });
 
-setView(store('mt_view') === 'gestion' || location.hash === '#gestion' ? 'gestion' : 'kpi');
+
+// ================= PLAN ANUAL =================
+const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const SERVICIOS_DEF = ['Hospital Central', 'Hospital Lagomaggiore', 'Hospital Lencinas', 'Hospital Saporiti',
+  'Hospital Schestakow', 'Planta San Rafael', 'Planta Alpatacal', 'Planta Las Heras', 'Penitenciaria Almafuerte', 'Penitenciaria San Felipe'];
+const CATS = ['Mantenimiento preventivo', 'Limpieza profunda', 'Calibración / verificación', 'Control de plagas', 'Análisis', 'Otro'];
+const FRECS = { 'Mensual': 1, 'Bimestral': 2, 'Trimestral': 3, 'Cuatrimestral': 4, 'Semestral': 6, 'Anual': 12, 'A demanda': 0 };
+const REG_ESTADOS = ['Pendiente', 'En proceso', 'Realizada', 'No realizada', 'Reprogramada'];
+const ST = {
+  'Realizada': ['ok', '✓'], 'En proceso': ['proc', '•'], 'No realizada': ['no', '✕'], 'Reprogramada': ['rep', '↻'],
+  'Vencida': ['venc', '!'], 'Del mes': ['mes', ''], 'Programada': ['prog', '']
+};
+const PLAN_BASE = [
+  ['Mantenimiento preventivo', 'Cámaras frigoríficas', 'Limpieza de condensadores y evaporadores; control de presiones y gas refrigerante', 'Trimestral', [1, 4, 7, 10], 'Externo'],
+  ['Mantenimiento preventivo', 'Cámaras frigoríficas', 'Revisión de burletes, cierres, bisagras y cortinas', 'Mensual', [1,2,3,4,5,6,7,8,9,10,11,12], 'Interno'],
+  ['Mantenimiento preventivo', 'Heladeras y freezers', 'Limpieza de condensador y control de temperatura de trabajo', 'Trimestral', [2, 5, 8, 11], 'Interno'],
+  ['Mantenimiento preventivo', 'Equipos de cocción', 'Revisión de quemadores, pilotos, termostatos y válvulas de seguridad', 'Trimestral', [1, 4, 7, 10], 'Externo'],
+  ['Mantenimiento preventivo', 'Instalación de gas', 'Control de pérdidas, reguladores y ventilaciones (gasista matriculado)', 'Semestral', [3, 9], 'Externo'],
+  ['Mantenimiento preventivo', 'Campanas y extractores', 'Limpieza y desengrase de filtros', 'Mensual', [1,2,3,4,5,6,7,8,9,10,11,12], 'Interno'],
+  ['Mantenimiento preventivo', 'Campanas y extractores', 'Limpieza de conductos y revisión de motor extractor', 'Semestral', [4, 10], 'Externo'],
+  ['Mantenimiento preventivo', 'Tableros eléctricos', 'Revisión de conexiones, disyuntores y puesta a tierra', 'Semestral', [5, 11], 'Externo'],
+  ['Mantenimiento preventivo', 'Termotanques / calderas', 'Purga, revisión de ánodo y control de temperatura de agua caliente', 'Semestral', [6, 12], 'Interno'],
+  ['Mantenimiento preventivo', 'Equipos de proceso', 'Revisión mecánica, ajuste y afilado (cortadoras, procesadoras, batidoras)', 'Trimestral', [2, 5, 8, 11], 'Interno'],
+  ['Mantenimiento preventivo', 'Lavavajillas', 'Descalcificación, revisión de brazos, dosificadores y temperatura de enjuague', 'Trimestral', [3, 6, 9, 12], 'Interno'],
+  ['Mantenimiento preventivo', 'Edilicio', 'Revisión de pisos, zócalos sanitarios, paredes, cielorrasos y aberturas', 'Trimestral', [3, 6, 9, 12], 'Interno'],
+  ['Mantenimiento preventivo', 'Barreras sanitarias', 'Revisión de mosquiteros, cortinas de aire, burletes y protectores de luminarias', 'Trimestral', [1, 4, 7, 10], 'Interno'],
+  ['Mantenimiento preventivo', 'Matafuegos', 'Control de carga y vencimientos; recarga anual', 'Anual', [6], 'Externo'],
+  ['Limpieza profunda', 'Cámaras frigoríficas', 'Vaciado, limpieza y desinfección completa', 'Mensual', [1,2,3,4,5,6,7,8,9,10,11,12], 'Interno'],
+  ['Limpieza profunda', 'Depósitos y estanterías', 'Limpieza profunda de depósito de secos, estanterías y tarimas', 'Trimestral', [2, 5, 8, 11], 'Interno'],
+  ['Limpieza profunda', 'Desagües y rejillas', 'Limpieza de rejillas, sifones y cámara desgrasadora', 'Trimestral', [3, 6, 9, 12], 'Externo'],
+  ['Limpieza profunda', 'Tanques de agua', 'Limpieza y desinfección de tanques de reserva', 'Semestral', [5, 11], 'Externo'],
+  ['Calibración / verificación', 'Termómetros', 'Verificación de termómetros de pinche contra termómetro patrón', 'Trimestral', [1, 4, 7, 10], 'Interno'],
+  ['Calibración / verificación', 'Balanzas', 'Verificación con pesas patrón', 'Semestral', [2, 8], 'Interno'],
+  ['Calibración / verificación', 'Registradores de temperatura', 'Calibración de sondas y registradores de cámaras', 'Anual', [3], 'Externo'],
+  ['Control de plagas', 'Todo el servicio', 'Servicio de desratización y desinsectación; revisión de cebaderas y trampas', 'Mensual', [1,2,3,4,5,6,7,8,9,10,11,12], 'Externo'],
+  ['Análisis', 'Agua de red / tanque', 'Análisis microbiológico y físico-químico de agua', 'Semestral', [4, 10], 'Externo']
+];
+
+let PLAN = [], REG = {}, PLAN_LIVE = false, SERVS = SERVICIOS_DEF.slice();
+let PVIEW = store('mt_pview') || (window.matchMedia && matchMedia('(max-width:640px)').matches ? 'mes' : 'anio');
+const today = () => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }; };
+const intOf = v => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0;
+const mesesTxt = a => a.slice().sort((x, y) => x - y).map(m => MESES[m - 1]).join(', ');
+
+function parseMeses(txt) {
+  const out = new Set();
+  String(txt || '').split(/[,;\s\/\-]+/).filter(Boolean).forEach(tok => {
+    if (/^\d+$/.test(tok)) { const n = +tok; if (n >= 1 && n <= 12) out.add(n); return; }
+    const i = MESES.findIndex(m => normTxt(tok).startsWith(normTxt(m)));
+    if (i >= 0) out.add(i + 1);
+  });
+  return [...out].sort((a, b) => a - b);
+}
+
+function normPlan(r) {
+  const t = {
+    id: r['ID'], servicio: r['Servicio'] || '', categoria: r['Categoría'] || 'Otro', equipo: r['Equipo o sector'] || '',
+    tarea: r['Tarea'] || '', frecuencia: r['Frecuencia'] || '', meses: parseMeses(r['Meses']),
+    responsable: r['Responsable'] || '', tipo: r['Tipo'] || '', costo: num(r['Costo estimado']),
+    activa: !/^no/i.test(String(r['Activa'] || '').trim()), obs: r['Observaciones'] || '', raw: r
+  };
+  t.hay = normTxt([t.id, t.servicio, t.categoria, t.equipo, t.tarea, t.responsable, t.tipo].join(' '));
+  return t;
+}
+
+function setPlan(plan, reg) {
+  PLAN = (plan || []).filter(r => r['ID']).map(normPlan);
+  REG = {};
+  (reg || []).forEach(x => {
+    REG[`${x['ID tarea']}|${intOf(x['Año'])}|${intOf(x['Mes'])}`] =
+      { estado: x['Estado'] || '', fecha: x['Fecha'] || '', realizo: x['Realizó'] || '', costo: num(x['Costo real']), obs: x['Observación'] || '' };
+  });
+  SERVS = [...new Set([...SERVICIOS_DEF, ...PLAN.map(t => t.servicio).filter(Boolean)])];
+}
+
+function demoPlan() {
+  const rows = []; let n = 1;
+  SERVICIOS_DEF.forEach((serv, i) => {
+    const shift = i % 3;
+    PLAN_BASE.forEach(([cat, eq, tarea, frec, meses, tipo]) => {
+      const m = (frec === 'Mensual' || frec === 'Anual') ? meses : meses.map(x => ((x - 1 + shift) % 12) + 1);
+      rows.push({ 'ID': 'P-' + String(n++).padStart(4, '0'), 'Servicio': serv, 'Categoría': cat, 'Equipo o sector': eq, 'Tarea': tarea,
+        'Frecuencia': frec, 'Meses': mesesTxt(m), 'Responsable': tipo === 'Externo' ? '' : 'Mantenimiento ' + serv.split(' ').pop(),
+        'Tipo': tipo, 'Costo estimado': tipo === 'Externo' ? String(25000 + (n * 7919 % 12) * 5000) : '', 'Activa': 'Sí', 'Observaciones': '' });
+    });
+  });
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647, (s - 1) / 2147483646);
+  const { y, m } = today(), reg = [];
+  rows.forEach(r => parseMeses(r['Meses']).forEach(mm => {
+    if (mm > m) return;
+    const x = rnd();
+    const est = mm < m ? (x < .84 ? 'Realizada' : x < .89 ? 'No realizada' : x < .92 ? 'Reprogramada' : '') : (x < .45 ? 'Realizada' : x < .6 ? 'En proceso' : '');
+    if (est) reg.push({ 'ID tarea': r['ID'], 'Año': String(y), 'Mes': String(mm), 'Estado': est,
+      'Fecha': est === 'Realizada' ? `${String(Math.min(28, 3 + Math.floor(rnd() * 24))).padStart(2, '0')}/${String(mm).padStart(2, '0')}/${y}` : '',
+      'Realizó': est === 'Realizada' ? (r['Responsable'] || 'Proveedor externo') : '', 'Costo real': '', 'Observación': '' });
+  }));
+  return { rows, reg };
+}
+
+function cellState(t, y, m) {
+  const r = REG[`${t.id}|${y}|${m}`];
+  if (r && r.estado && r.estado !== 'Pendiente') return r.estado;
+  const { y: cy, m: cm } = today();
+  const d = (y * 12 + m) - (cy * 12 + cm);
+  return d < 0 ? 'Vencida' : d === 0 ? 'Del mes' : 'Programada';
+}
+
+function planStats(tasks, Y) {
+  const { y: cy, m: cm } = today();
+  let due = 0, done = 0, venc = 0, occ = 0, costo = 0;
+  tasks.forEach(t => t.meses.forEach(m => {
+    occ++; costo += t.costo || 0;
+    const st = cellState(t, Y, m), past = Y * 12 + m < cy * 12 + cm;
+    if (past || st === 'Realizada') due++;
+    if (st === 'Realizada') done++;
+    if (st === 'Vencida') venc++;
+  }));
+  return { due, done, venc, occ, costo, pct: due ? done / due : null };
+}
+
+function pFiltered(includeInactive) {
+  const sv = $('pServ').value, ct = $('pCat').value;
+  const q = normTxt($('pq').value).trim().split(/\s+/).filter(Boolean);
+  const inact = includeInactive ?? $('pInact').checked;
+  return PLAN.filter(t => (inact || t.activa) && (!sv || t.servicio === sv) && (!ct || t.categoria === ct) && q.every(w => t.hay.includes(w)));
+}
+
+const toneOf = p => p === null ? '' : p >= .9 ? 'good' : p >= .75 ? 'warn' : 'crit';
+
+function renderPlan() {
+  if (!PLAN_LIVE && !PLAN.length) { const d = demoPlan(); setPlan(d.rows, d.reg); }
+  const { y: cy, m: cm } = today();
+  fillSelect($('pAnio'), [cy - 1, cy, cy + 1].map(v => [String(v), String(v)]), true);
+  if (!$('pAnio').dataset.init) { $('pAnio').value = String(cy); $('pAnio').dataset.init = 1; }
+  fillSelect($('pServ'), [['', 'Todos los servicios'], ...SERVS.map(s => [s, s])], true);
+  fillSelect($('pCat'), [['', 'Todas'], ...CATS.map(c => [c, c])], true);
+  fillSelect($('pMes'), MESES.map((m, i) => [String(i + 1), m]), true);
+  if (!$('pMes').dataset.init) { $('pMes').value = String(cm); $('pMes').dataset.init = 1; }
+  const Y = +$('pAnio').value;
+  const T = pFiltered().filter(t => t.activa);
+  const S = planStats(T, Y);
+
+  $('pNote').hidden = PLAN_LIVE;
+  $('pSum').innerHTML = [
+    ['Tareas activas', T.length, `${new Set(T.map(t => t.servicio)).size} servicios`],
+    ['Programadas ' + Y, S.occ, 'intervenciones en el año'],
+    ['Cumplimiento', pct(S.pct), `${S.done} de ${S.due} a la fecha`, toneOf(S.pct)],
+    ['Vencidas sin hacer', S.venc, S.venc ? 'meses anteriores sin registro' : 'al día', S.venc ? 'crit' : ''],
+    ['Costo estimado', S.costo ? money(S.costo) : '—', 'tareas con costo cargado']
+  ].map(([l, v, s, t]) => `<div class="kpi"><span class="lbl">${l}</span><span class="val ${t || ''}">${v}</span><span class="sub">${s}</span></div>`).join('');
+
+  // cumplimiento por servicio
+  const showServ = !$('pServ').value;
+  $('pServPanel').hidden = !showServ;
+  if (showServ) {
+    const rows = SERVS.map(sv => ({ sv, st: planStats(T.filter(t => t.servicio === sv), Y) })).filter(x => x.st.occ);
+    $('pServBars').innerHTML = rows.length ? rows.map(({ sv, st }) => `
+      <button type="button" class="bar pbar" data-serv="${esc(sv)}"><span class="k" title="${esc(sv)}">${esc(sv)}</span>
+        <div class="track"><div class="fill" style="width:${((st.pct || 0) * 100).toFixed(1)}%;background:var(--${toneOf(st.pct) || 'line'})"></div></div>
+        <span class="v">${pct(st.pct)}${st.venc ? ` <small>· ${st.venc} venc.</small>` : ''}</span></button>`).join('')
+      : '<div class="empty">No hay tareas con estos filtros.</div>';
+  }
+
+  $('pVAnio').setAttribute('aria-pressed', PVIEW === 'anio');
+  $('pVMes').setAttribute('aria-pressed', PVIEW === 'mes');
+  $('pMesF').hidden = PVIEW !== 'mes';
+  $('pGridWrap').hidden = PVIEW !== 'anio';
+  $('pList').hidden = PVIEW !== 'mes';
+
+  const all = pFiltered();
+  const order = (a, b) => SERVS.indexOf(a.servicio) - SERVS.indexOf(b.servicio) || CATS.indexOf(a.categoria) - CATS.indexOf(b.categoria) || a.equipo.localeCompare(b.equipo, 'es');
+  const groups = {};
+  all.slice().sort(order).forEach(t => (groups[t.servicio] = groups[t.servicio] || []).push(t));
+  const tb = t => t.tipo ? `<span class="tb ${t.tipo}">${t.tipo === 'Externo' ? 'EXT' : 'INT'}</span>` : '';
+
+  if (PVIEW === 'anio') {
+    const cur = m => Y === cy && m === cm ? ' cur' : '';
+    $('pGrid').innerHTML = `<thead><tr><th class="ptask">Tarea</th>${MESES.map((m, i) => `<th class="pm${cur(i + 1)}">${m}</th>`).join('')}</tr></thead><tbody>` +
+      (Object.keys(groups).length ? Object.entries(groups).map(([sv, ts]) => {
+        const st = planStats(ts.filter(t => t.activa), Y);
+        return `<tr class="pgrp"><td class="ptask" colspan="13"><b>${esc(sv)}</b><span>${ts.length} tareas · cumplimiento ${pct(st.pct)}</span></td></tr>` +
+          ts.map(t => `<tr class="${t.activa ? '' : 'inact'}"><td class="ptask"><button type="button" class="pt" data-tid="${esc(t.id)}">
+            <b>${esc(t.tarea)}</b><span>${tb(t)}${esc(t.equipo)} · ${esc(t.categoria)}${t.activa ? '' : ' · inactiva'}</span></button></td>` +
+            MESES.map((_, i) => {
+              const m = i + 1;
+              if (!t.meses.includes(m)) return `<td class="pm${cur(m)}"></td>`;
+              const s = cellState(t, Y, m), [cls, sym] = ST[s];
+              return `<td class="pm${cur(m)}"><button type="button" class="pc s-${cls}" data-tid="${esc(t.id)}" data-m="${m}" aria-label="${MESES[i]}: ${s}" title="${MESES[i]}: ${s}">${sym}</button></td>`;
+            }).join('') + '</tr>').join('');
+      }).join('') : '<tr><td colspan="13" class="empty">No hay tareas con estos filtros. Usá «Nueva tarea» para cargar la primera.</td></tr>') + '</tbody>';
+  } else {
+    const M = +$('pMes').value;
+    const html = Object.entries(groups).map(([sv, ts]) => {
+      const items = ts.filter(t => t.activa && t.meses.includes(M));
+      if (!items.length) return '';
+      return `<div class="pgh">${esc(sv)}<span>${items.length}</span></div>` + items.map(t => {
+        const s = cellState(t, Y, M), [cls, sym] = ST[s], r = REG[`${t.id}|${Y}|${M}`];
+        return `<div class="pitem"><button type="button" class="pc s-${cls}" data-tid="${esc(t.id)}" data-m="${M}" aria-label="Registrar: ${s}">${sym}</button>
+          <button type="button" class="pmain" data-tid="${esc(t.id)}" data-m="${M}"><b>${esc(t.tarea)}</b>
+          <span>${tb(t)}${esc(t.equipo)} · ${esc(t.categoria)}${t.responsable ? ' · ' + esc(t.responsable) : ''}</span>
+          ${r && (r.realizo || r.fecha) ? `<span>${r.estado === 'Realizada' ? 'Hecho' : esc(r.estado)}${r.fecha ? ' el ' + esc(r.fecha) : ''}${r.realizo ? ' por ' + esc(r.realizo) : ''}</span>` : ''}</button>
+          <span class="pst">${s !== 'Realizada' ? `<button type="button" class="pdone" data-tid="${esc(t.id)}" data-m="${M}">✓ Hecho</button>` : `<span class="chip good">Realizada</span>`}</span></div>`;
+      }).join('');
+    }).join('');
+    $('pList').innerHTML = html || `<div class="empty">No hay tareas programadas en ${MESES[M - 1]} con estos filtros.</div>`;
+  }
+  const venc = planStats(PLAN.filter(t => t.activa), cy).venc;
+  $('tabPCnt').textContent = venc || '';
+}
+
+// ---------- guardar plan ----------
+async function planPost(body) {
+  if (!PLAN_LIVE) return { ok: true, demo: true };
+  if (!CONFIG.apiUrl) return { ok: false, error: 'Falta configurar apiUrl en el tablero para poder guardar.' };
+  const clave = body.clave || store('mt_clave') || '';
+  try {
+    const res = await fetch(CONFIG.apiUrl, { method: 'POST', body: JSON.stringify({ ...body, clave }) });
+    const j = await res.json();
+    if (!j.ok) { if (/clave/i.test(j.error || '')) store('mt_clave', null); return j; }
+    store('mt_clave', clave);
+    RECORDS = (j.ots || []).filter(r => r['OT']).map(normalize);
+    setPlan(j.plan, j.reg);
+    render();
+    return j;
+  } catch (e) {
+    return { ok: false, error: 'No se pudo conectar con la planilla. Revisá la conexión y probá de nuevo.' };
+  }
+}
+
+async function guardarRegistro(reg, clave) {
+  const j = await planPost({ action: 'plan_registro', registro: reg, clave });
+  if (j.demo) {
+    const k = `${reg.id}|${reg.anio}|${reg.mes}`;
+    if (reg.estado === 'Pendiente' && !reg.obs) delete REG[k];
+    else REG[k] = { estado: reg.estado, fecha: reg.fecha ? reg.fecha.split('-').reverse().join('/') : '', realizo: reg.realizo, costo: num(reg.costo), obs: reg.obs };
+    render();
+  }
+  return j;
+}
+
+async function guardarTarea(tarea, servicios, clave) {
+  const j = await planPost({ action: 'plan_tarea', tarea, servicios, clave });
+  if (j.demo) {
+    const raw = t => ({ 'ID': t.id, 'Servicio': t.servicio, 'Categoría': t.categoria, 'Equipo o sector': t.equipo, 'Tarea': t.tarea,
+      'Frecuencia': t.frecuencia, 'Meses': mesesTxt(t.meses), 'Responsable': t.responsable, 'Tipo': t.tipo,
+      'Costo estimado': t.costo, 'Activa': t.activa === false ? 'No' : 'Sí', 'Observaciones': t.obs });
+    if (tarea.id) PLAN = PLAN.map(p => p.id === tarea.id ? normPlan(raw(tarea)) : p);
+    else {
+      let n = PLAN.reduce((mx, p) => Math.max(mx, intOf(p.id)), 0);
+      servicios.forEach(sv => PLAN.push(normPlan(raw({ ...tarea, servicio: sv, id: 'P-' + String(++n).padStart(4, '0') }))));
+    }
+    render();
+  }
+  return j;
+}
+
+// ---------- modal de registro ----------
+let PR = null;
+function openReg(tid, m) {
+  const t = PLAN.find(x => x.id === tid); if (!t) return;
+  const Y = +$('pAnio').value; PR = { t, m, Y };
+  const r = REG[`${t.id}|${Y}|${m}`] || {};
+  $('prId').textContent = t.id;
+  $('prTitle').textContent = t.tarea;
+  $('prSub').textContent = `${t.servicio} · ${t.equipo} · ${MESES[m - 1]} ${Y}`;
+  const s = cellState(t, Y, m);
+  setSeg('prEstado', REG_ESTADOS.includes(s) ? s : 'Pendiente');
+  $('prFecha').value = r.fecha ? r.fecha.split('/').reverse().join('-') : '';
+  $('prQuien').value = r.realizo || '';
+  $('prCosto').value = r.costo ? String(r.costo) : '';
+  $('prObs').value = r.obs || '';
+  $('prClave').value = ''; $('prClaveRow').hidden = !PLAN_LIVE || !!store('mt_clave');
+  $('prErr').hidden = true;
+  $('pmReg').hidden = false;
+  setTimeout(() => $('prEstado').querySelector('[aria-pressed="true"]')?.focus(), 30);
+}
+$('prEstado').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  setSeg('prEstado', b.dataset.v);
+  if (b.dataset.v === 'Realizada') {
+    if (!$('prFecha').value) $('prFecha').value = today().iso;
+    if (!$('prQuien').value && PR) $('prQuien').value = PR.t.responsable || '';
+  }
+});
+$('prSave').addEventListener('click', async () => {
+  const c = $('prCosto').value.trim();
+  if (c && num(c) === null) return showErr('prErr', 'El costo tiene que ser un número, por ejemplo 45000.');
+  if (PLAN_LIVE && !store('mt_clave') && !$('prClave').value) { $('prClaveRow').hidden = false; return showErr('prErr', 'Ingresá la clave de gestión para guardar.'); }
+  busy('prSave', true);
+  const { t, m, Y } = PR;
+  const j = await guardarRegistro({ id: t.id, anio: Y, mes: m, estado: $('prEstado').dataset.v, fecha: $('prFecha').value,
+    realizo: $('prQuien').value.trim(), costo: c ? String(num(c)) : '', obs: $('prObs').value.trim() }, $('prClave').value || undefined);
+  busy('prSave', false);
+  if (j.ok) { $('pmReg').hidden = true; toast(`${MESES[m - 1]} · ${t.equipo}: ${$('prEstado').dataset.v}${j.demo ? ' (ejemplo, no se guarda)' : ''}`); }
+  else { showErr('prErr', j.error || 'No se pudo guardar.'); if (/clave/i.test(j.error || '')) $('prClaveRow').hidden = false; }
+});
+$('prEdit').addEventListener('click', () => { const id = PR && PR.t.id; $('pmReg').hidden = true; openTask(id); });
+
+async function quickDone(tid, m) {
+  const t = PLAN.find(x => x.id === tid); if (!t) return;
+  if (PLAN_LIVE && !store('mt_clave')) { openReg(tid, m); setSeg('prEstado', 'Realizada'); $('prFecha').value = today().iso; $('prQuien').value = t.responsable || ''; return; }
+  const Y = +$('pAnio').value;
+  const j = await guardarRegistro({ id: tid, anio: Y, mes: m, estado: 'Realizada', fecha: today().iso, realizo: t.responsable || '', costo: '', obs: '' });
+  if (j.ok) toast(`${t.equipo} · ${MESES[m - 1]}: realizada${j.demo ? ' (ejemplo, no se guarda)' : ''}`);
+  else openReg(tid, m);
+}
+
+// ---------- modal de tarea ----------
+let PT = null;
+function openTask(id) {
+  const t = id ? PLAN.find(x => x.id === id) : null;
+  PT = t;
+  $('ptId').textContent = t ? t.id : '';
+  $('ptTitle').textContent = t ? 'Editar tarea' : 'Nueva tarea';
+  $('ptServOne').hidden = !t; $('ptServMany').hidden = !!t;
+  fillSelect($('ptServ'), SERVS.map(s => [s, s]));
+  const pre = $('pServ').value;
+  $('ptServs').innerHTML = `<button type="button" class="lnk" id="ptAll">Marcar todos</button>` + SERVS.map((s, i) =>
+    `<label class="chk"><input type="checkbox" value="${esc(s)}" ${pre ? (pre === s ? 'checked' : '') : ''}> ${esc(s)}</label>`).join('');
+  fillSelect($('ptCat'), CATS.map(c => [c, c]));
+  fillSelect($('ptFrec'), Object.keys(FRECS).map(f => [f, f]));
+  fillSelect($('ptIni'), MESES.map((m, i) => [String(i + 1), m]));
+  if (t) $('ptServ').value = t.servicio;
+  $('ptCat').value = t ? (CATS.includes(t.categoria) ? t.categoria : 'Otro') : CATS[0];
+  $('ptEq').value = t ? t.equipo : '';
+  $('ptTarea').value = t ? t.tarea : '';
+  $('ptFrec').value = t && FRECS[t.frecuencia] !== undefined ? t.frecuencia : 'Trimestral';
+  $('ptIni').value = String(t && t.meses.length ? t.meses[0] : 1);
+  setMeses(t ? t.meses : mesesDe('Trimestral', 1));
+  $('ptResp').value = t ? t.responsable : '';
+  setSeg('ptTipo', t ? t.tipo : 'Interno');
+  $('ptCosto').value = t && t.costo ? String(t.costo) : '';
+  $('ptActiva').checked = t ? t.activa : true;
+  $('ptObs').value = t ? t.obs : '';
+  $('ptClave').value = ''; $('ptClaveRow').hidden = !PLAN_LIVE || !!store('mt_clave');
+  $('ptErr').hidden = true;
+  $('pmTask').hidden = false;
+  setTimeout(() => (t ? $('ptTarea') : $('ptEq')).focus(), 30);
+}
+const mesesDe = (frec, ini) => { const step = FRECS[frec]; if (!step) return []; const out = []; for (let m = ini; out.length < 12 / step && out.length < 12; m += step) out.push(((m - 1) % 12) + 1); return out; };
+function setMeses(arr) { $('ptMeses').innerHTML = MESES.map((m, i) => `<button type="button" data-m="${i + 1}" aria-pressed="${arr.includes(i + 1)}">${m}</button>`).join(''); }
+const getMeses = () => [...$('ptMeses').querySelectorAll('[aria-pressed="true"]')].map(b => +b.dataset.m);
+$('ptMeses').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+['ptFrec', 'ptIni'].forEach(id => $(id).addEventListener('change', () => setMeses(mesesDe($('ptFrec').value, +$('ptIni').value))));
+$('ptTipo').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSeg('ptTipo', b.dataset.v); });
+$('ptServs').addEventListener('click', e => {
+  if (e.target.id !== 'ptAll') return;
+  const boxes = [...$('ptServs').querySelectorAll('input')], all = boxes.every(b => b.checked);
+  boxes.forEach(b => (b.checked = !all)); e.target.textContent = all ? 'Marcar todos' : 'Desmarcar todos';
+});
+$('ptSave').addEventListener('click', async () => {
+  const servicios = PT ? [$('ptServ').value] : [...$('ptServs').querySelectorAll('input:checked')].map(b => b.value);
+  const c = $('ptCosto').value.trim();
+  if (!servicios.length) return showErr('ptErr', 'Elegí al menos un servicio.');
+  if (!$('ptEq').value.trim() || !$('ptTarea').value.trim()) return showErr('ptErr', 'Completá el equipo o sector y la tarea.');
+  if (!getMeses().length && $('ptFrec').value !== 'A demanda') return showErr('ptErr', 'Marcá al menos un mes.');
+  if (c && num(c) === null) return showErr('ptErr', 'El costo tiene que ser un número, por ejemplo 45000.');
+  if (PLAN_LIVE && !store('mt_clave') && !$('ptClave').value) { $('ptClaveRow').hidden = false; return showErr('ptErr', 'Ingresá la clave de gestión para guardar.'); }
+  busy('ptSave', true);
+  const tarea = { id: PT ? PT.id : '', servicio: servicios[0], categoria: $('ptCat').value, equipo: $('ptEq').value.trim(),
+    tarea: $('ptTarea').value.trim(), frecuencia: $('ptFrec').value, meses: getMeses(), responsable: $('ptResp').value.trim(),
+    tipo: $('ptTipo').dataset.v, costo: c ? String(num(c)) : '', activa: $('ptActiva').checked, obs: $('ptObs').value.trim() };
+  const j = await guardarTarea(tarea, servicios, $('ptClave').value || undefined);
+  busy('ptSave', false);
+  if (j.ok) { $('pmTask').hidden = true; toast(PT ? `${PT.id} guardada${j.demo ? ' (ejemplo)' : ''}` : `${servicios.length > 1 ? servicios.length + ' tareas creadas' : 'Tarea creada'}${j.demo ? ' (ejemplo, no se guarda)' : ''}`); }
+  else { showErr('ptErr', j.error || 'No se pudo guardar.'); if (/clave/i.test(j.error || '')) $('ptClaveRow').hidden = false; }
+});
+
+function showErr(id, msg) { $(id).textContent = msg; $(id).hidden = false; }
+function busy(id, on) { $(id).disabled = on; $(id).textContent = on ? 'Guardando…' : 'Guardar'; }
+
+// ---------- interacción del plan ----------
+['pAnio', 'pServ', 'pCat', 'pMes', 'pInact'].forEach(id => $(id).addEventListener('change', render));
+$('pq').addEventListener('input', render);
+$('pVAnio').addEventListener('click', () => { PVIEW = 'anio'; store('mt_pview', PVIEW); render(); });
+$('pVMes').addEventListener('click', () => { PVIEW = 'mes'; store('mt_pview', PVIEW); render(); });
+$('pNew').addEventListener('click', () => openTask(null));
+$('viewPlan').addEventListener('click', e => {
+  const pb = e.target.closest('.pbar'); if (pb) { $('pServ').value = pb.dataset.serv; return render(); }
+  const d = e.target.closest('.pdone'); if (d) return quickDone(d.dataset.tid, +d.dataset.m);
+  const c = e.target.closest('.pc, .pmain'); if (c) return openReg(c.dataset.tid, +c.dataset.m);
+  const t = e.target.closest('.pt'); if (t) return openTask(t.dataset.tid);
+});
+document.querySelectorAll('#pmTask, #pmReg').forEach(md => {
+  md.addEventListener('click', e => { if (e.target === md || e.target.closest('[data-close]')) md.hidden = true; });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') ['pmTask', 'pmReg'].forEach(id => ($(id).hidden = true)); });
+
+setView(['gestion', 'plan'].includes(location.hash.slice(1)) ? location.hash.slice(1) : store('mt_view') || 'kpi');
 
 load();
 if (CONFIG.sheetId || CONFIG.apiUrl) setInterval(load, CONFIG.refrescoMin * 60000);
