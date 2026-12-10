@@ -51,6 +51,8 @@ select:focus-visible,button:focus-visible,.filebtn:focus-within{outline:2px soli
 .source b{color:var(--ink);font-weight:600}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
 .dot.live{background:var(--good)}
+.dot.err{background:var(--crit)}
+.source.srcerr{border-style:solid;border-color:var(--crit);background:var(--crit-soft);color:var(--ink)}
 
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--surface);border:1px solid var(--line);border-radius:8px}
 .kpi{padding:14px 16px;display:grid;gap:2px;border-left:1px solid var(--line);min-width:0}
@@ -288,6 +290,16 @@ button.gt{cursor:pointer}
 .seg3 button+button{border-left:1px solid var(--line)}
 .merr{margin:0;color:var(--crit);font-size:13px;font-weight:600}
 .mact{display:flex;justify-content:flex-end;gap:8px}
+.comps{display:grid;gap:8px}
+.comp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) auto auto;gap:6px;align-items:center}
+.comp .ir{white-space:nowrap;font-size:12px;padding:6px 10px;text-decoration:none;color:var(--accent);border:1px solid var(--line);border-radius:6px;font-weight:600}
+.comp .ir[aria-disabled="true"]{color:var(--muted);pointer-events:none}
+.comp .del{padding:6px 10px;color:var(--crit)}
+.addc{justify-self:start;font-size:13px;padding:6px 12px;color:var(--accent);font-weight:600}
+.comps .empty{padding:0}
+.clip{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+.clip svg{width:13px;height:13px}
+@media (max-width:640px){.comp{grid-template-columns:minmax(0,1fr) auto auto}.comp .ct{grid-column:1/-1}}
 .primary{background:var(--accent);color:var(--surface);border-color:var(--accent);font-weight:600}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(16px + env(safe-area-inset-top,0px));z-index:60;
   background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:6px;font-size:13px;font-weight:600;max-width:calc(100% - 32px)}
@@ -549,6 +561,9 @@ button.gt{cursor:pointer}
         <div class="seg3" id="mTipo" role="group" aria-label="Tipo"><button type="button" data-v="Interno">Interno</button><button type="button" data-v="Externo">Externo</button></div></div>
       <div><label for="mValor" class="eyebrow">Valor de la reparación ($)</label><input id="mValor" inputmode="decimal" placeholder="0"></div>
       <div><label for="mNota" class="eyebrow">Nota</label><textarea id="mNota" rows="2"></textarea></div>
+      <div class="full"><span class="eyebrow">Comprobantes (links a los correos con los PDF)</span>
+        <div class="comps" id="mComps"></div>
+        <button type="button" class="addc" id="mAddComp">+ Agregar link</button></div>
       <div class="full" id="mClaveRow"><label for="mClave" class="eyebrow">Clave de gestión</label><input id="mClave" type="password" autocomplete="current-password"></div>
     </div>
     <p class="merr" id="mErr" hidden></p>
@@ -632,6 +647,9 @@ const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 const normTxt = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const fmtD = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')} ${String(x.getHours()).padStart(2, '0')}:${String(x.getMinutes()).padStart(2, '0')}`; };
 const ESTADOS = ['Pendiente', 'En proceso', 'Finalizado'];
+const parseComps = v => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a.filter(c => c && /^https?:\/\//i.test(c.u || '')) : []; } catch (e) { return []; } };
+const CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>';
+const clipHtml = r => r.comprobantes && r.comprobantes.length ? `<span class="clip" title="${r.comprobantes.length} comprobante(s)">${CLIP}${r.comprobantes.length}</span>` : '';
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { return null; } };
 
 let RECORDS = [], SOURCE = { live: false, text: '' }, DEMO = true;
@@ -657,9 +675,11 @@ function toObjects(rows) {
 
 function num(s) {
   if (s === null || s === undefined || s === '') return null;
+  if (typeof s === 'number') return s;
   let t = String(s).replace(/[^\d,.\-]/g, '');
   if (t.includes(',') && t.includes('.')) t = t.replace(/\./g, '').replace(',', '.');
   else if (t.includes(',')) t = t.replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');   // 150.000 → 150000
   const n = parseFloat(t); return isNaN(n) ? null : n;
 }
 function date(s) { if (!s) return null; const d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? null : d; }
@@ -687,6 +707,7 @@ function normalize(r) {
     servicio: r['Servicio'] || 'Sin dato', equipo, equipoKey: equipo.toLowerCase().replace(/\s+/g, ' '),
     solicitante: r['Solicitante'] || '', urgencia: r['Urgencia (respuesta)'] || prio,
     ejecutor, tipo: r['Tipo mantenimiento'] || '', estado, asignado, nota: r['Nota gestión'] || '',
+    comprobantes: parseComps(r['Comprobantes']),
     descripcion: r['Descripción'] || '', raw: r,
     hay: normTxt([r['OT'], equipo, r['Servicio'], asignado, r['Solicitante'], r['Descripción'], ejecutor].join(' ')),
     costo: num(r['Costo total']), resultado: r['Resultado'] || '',
@@ -749,19 +770,35 @@ function sample() {
 }
 
 // ---------- carga ----------
+let LIVE_OK = false;   // true cuando los datos en pantalla vienen de la planilla (se puede guardar)
+async function apiGet() {
+  let err;
+  for (let i = 0; i < 3; i++) {   // la aplicación web de Google a veces tarda en "despertar": se reintenta
+    try {
+      const res = await fetch(CONFIG.apiUrl + '?action=list&_=' + Date.now(), { cache: 'no-store' });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'respuesta inválida');
+      return j;
+    } catch (e) { err = e; await new Promise(r => setTimeout(r, 1500 * (i + 1))); }
+  }
+  throw err;
+}
 async function load() {
   if ([...document.querySelectorAll('.modal')].some(m => !m.hidden)) return;   // no pisar una edición abierta
   if (CONFIG.apiUrl) {
+    // Con la aplicación web configurada se trabaja SOLO con datos reales: nunca se pasa a datos de ejemplo,
+    // porque en modo ejemplo los cambios no se guardan.
     try {
-      const res = await fetch(CONFIG.apiUrl + '?action=list&_=' + Date.now());
-      const j = await res.json();
-      if (!j.ok) throw new Error(j.error);
+      const j = await apiGet();
       RECORDS = (j.ots || []).filter(r => r['OT']).map(normalize);
-      DEMO = false;
-      if (j.plan) { setPlan(j.plan, j.reg); PLAN_LIVE = true; }
+      DEMO = false; LIVE_OK = true;
+      setPlan(j.plan || [], j.reg || []); PLAN_LIVE = true;
       SOURCE = { live: true, text: `<b>Planilla en vivo.</b> ${RECORDS.length} órdenes · actualizado ${new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}` };
-      return render();
-    } catch (e) { /* si falla la aplicación web, se intenta leer la planilla directo */ }
+    } catch (e) {
+      DEMO = false; PLAN_LIVE = true; LIVE_OK = false;
+      SOURCE = { live: false, error: true, text: `<b>Sin conexión con la planilla.</b> No se pueden guardar cambios hasta que vuelva la conexión. ${RECORDS.length ? 'Se muestran los últimos datos cargados.' : ''} Tocá «Actualizar» para reintentar.` };
+    }
+    return render();
   }
   if (!CONFIG.sheetId) {
     RECORDS = sample().map(normalize);
@@ -818,7 +855,8 @@ function bars(el, entries, max) {
 function render() {
   $('cliente').textContent = 'Mantenimiento · ' + CONFIG.cliente;
   $('lnkForm').href = CONFIG.formUrl;
-  $('source').innerHTML = `<span class="dot${SOURCE.live ? ' live' : ''}"></span><span>${SOURCE.text}</span>`;
+  $('source').innerHTML = `<span class="dot${SOURCE.live ? ' live' : ''}${SOURCE.error ? ' err' : ''}"></span><span>${SOURCE.text}</span>`;
+  $('source').classList.toggle('srcerr', !!SOURCE.error);
 
   const meses = [...new Set(RECORDS.map(r => r.mes).filter(Boolean))].sort().reverse();
   fillSelect($('fMes'), [['', 'Todo el registro'], ...meses.map(m => [m, mesLbl(m)])], true);
@@ -994,7 +1032,7 @@ function renderGestion(D) {
 
   // lista
   $('tbG').innerHTML = L.length ? L.slice().sort((a, b) => ESTADOS.indexOf(a.estado) - ESTADOS.indexOf(b.estado) || String(b.ot).localeCompare(String(a.ot))).map(r => `
-    <tr data-ot="${esc(r.ot)}"><td class="code" data-label="OT">${esc(r.ot)}</td><td data-label="Equipo"><span>${esc(r.equipo)}</span></td>
+    <tr data-ot="${esc(r.ot)}"><td class="code" data-label="OT">${esc(r.ot)} ${clipHtml(r)}</td><td data-label="Equipo"><span>${esc(r.equipo)}</span></td>
     <td data-label="Servicio"><span>${esc(r.servicio)}</span></td><td data-label="Estado"><span class="chip ${r.estado === 'Finalizado' ? 'good' : r.estado === 'En proceso' ? 'info' : 'warn'}">${r.estado}</span></td>
     <td data-label="Asignado a"><span>${esc(r.asignado || 'Sin asignar')}</span></td><td data-label="Tipo"><span>${esc(r.ejecutor || '—')}</span></td>
     <td class="num" data-label="Valor"><span>${r.costo ? money(r.costo) : '—'}</span></td><td data-label="SLA">${slaChip(r)}</td></tr>`).join('')
@@ -1012,7 +1050,7 @@ function card(r) {
     <div class="ctop"><span class="code">${esc(r.ot)}</span>${prioChip(r)}</div>
     <div class="ceq">${esc(r.equipo || '(sin equipo)')}</div>
     <div class="cserv">${esc(r.servicio)}${r.solicitante ? ' · ' + esc(r.solicitante) : ''}</div>
-    <div class="cmeta">${whoHtml(r)}${r.costo ? `<span class="cval">${money(r.costo)}</span>` : ''}</div>
+    <div class="cmeta">${whoHtml(r)}<span>${clipHtml(r)} ${r.costo ? `<span class="cval">${money(r.costo)}</span>` : ''}</span></div>
     <div class="cfoot">${slaChip(r)}${nx ? `<button type="button" class="mv" data-ot="${esc(r.ot)}" data-to="${nx[0]}">${nx[1]} →</button>` : ''}</div>
   </article>`;
 }
@@ -1035,11 +1073,13 @@ async function save(payload) {
     if ('tipo' in payload) raw['Ejecutor'] = payload.tipo;
     if ('valor' in payload) raw['Costo total'] = payload.valor;
     if ('nota' in payload) raw['Nota gestión'] = payload.nota;
+    if ('comprobantes' in payload) raw['Comprobantes'] = payload.comprobantes.length ? JSON.stringify(payload.comprobantes) : '';
     RECORDS = RECORDS.map(r => normalize(r.raw));
     render();
     return { ok: true, demo: true };
   }
   if (!CONFIG.apiUrl) return { ok: false, error: 'Falta configurar apiUrl en el tablero para poder guardar.' };
+  if (!LIVE_OK) return { ok: false, error: 'Sin conexión con la planilla: el cambio no se guardó. Tocá «Actualizar» y probá de nuevo.' };
   const clave = payload.clave || store('mt_clave') || '';
   try {
     const res = await fetch(CONFIG.apiUrl, { method: 'POST', body: JSON.stringify({ ...payload, clave }) });
@@ -1049,6 +1089,16 @@ async function save(payload) {
     RECORDS = (j.ots || []).filter(r => r['OT']).map(normalize);
     if (j.plan) setPlan(j.plan, j.reg);
     render();
+    // Comprobación: la orden que vuelve de la planilla tiene que tener lo que se mandó
+    const r = RECORDS.find(x => x.ot === payload.ot);
+    const dif = !r ? ['la orden'] : [
+      payload.estado && r.estado !== payload.estado ? 'estado' : '',
+      'asignado' in payload && (r.asignado || '') !== (payload.asignado || '') && payload.asignado ? 'asignado' : '',
+      'valor' in payload && payload.valor !== '' && Math.round(r.costo || 0) !== Math.round(num(payload.valor)) ? 'valor' : '',
+      'nota' in payload && (r.nota || '') !== (payload.nota || '') ? 'nota' : '',
+      'comprobantes' in payload && (r.comprobantes || []).length !== payload.comprobantes.length ? 'comprobantes' : ''
+    ].filter(Boolean);
+    if (dif.length) return { ok: false, error: `La planilla respondió pero no quedó guardado: ${dif.join(', ')}. Revisá que el script publicado sea la última versión.` };
     return j;
   } catch (e) {
     return { ok: false, error: 'No se pudo conectar con la planilla. Revisá la conexión y probá de nuevo.' };
@@ -1083,6 +1133,9 @@ function openModal(ot, opt = {}) {
   $('mAsig').value = r.asignado || '';
   $('mValor').value = r.costo ? String(r.costo) : '';
   $('mNota').value = r.nota || '';
+  $('mComps').innerHTML = '';
+  (r.comprobantes || []).forEach(c => addComp(c));
+  if (!(r.comprobantes || []).length) $('mComps').innerHTML = '<p class="empty pnote">Sin comprobantes cargados.</p>';
   $('mClave').value = '';
   $('mClaveRow').hidden = DEMO || !!store('mt_clave');
   $('mErr').hidden = !opt.error; $('mErr').textContent = opt.error || '';
@@ -1098,14 +1151,42 @@ $('mClose').addEventListener('click', closeModal);
 $('mCancel').addEventListener('click', closeModal);
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
+function addComp(c = {}) {
+  $('mComps').querySelector('.empty')?.remove();
+  const n = $('mComps').children.length + 1;
+  const row = document.createElement('div');
+  row.className = 'comp';
+  row.innerHTML = `<input class="ct" aria-label="Descripción del comprobante ${n}" placeholder="Descripción (ej.: Factura proveedor)" value="${esc(c.t || '')}">
+    <input class="cu" aria-label="Link del comprobante ${n}" placeholder="Pegá el link del correo" inputmode="url" value="${esc(c.u || '')}">
+    <a class="ir" target="_blank" rel="noopener" href="#" aria-disabled="true">Abrir</a>
+    <button type="button" class="del" aria-label="Quitar comprobante ${n}">✕</button>`;
+  const sync = () => { const u = row.querySelector('.cu').value.trim(), ok = /^https?:\/\/\S+$/i.test(u); const a = row.querySelector('.ir'); a.href = ok ? u : '#'; a.setAttribute('aria-disabled', !ok); };
+  row.querySelector('.cu').addEventListener('input', sync);
+  row.querySelector('.del').addEventListener('click', () => { row.remove(); if (!$('mComps').children.length) $('mComps').innerHTML = '<p class="empty pnote">Sin comprobantes cargados.</p>'; });
+  $('mComps').appendChild(row); sync();
+  return row;
+}
+$('mAddComp').addEventListener('click', () => addComp().querySelector('.cu').focus());
+function readComps() {
+  const out = [], bad = [];
+  $('mComps').querySelectorAll('.comp').forEach((row, i) => {
+    const t = row.querySelector('.ct').value.trim(), u = row.querySelector('.cu').value.trim();
+    if (!u && !t) return;
+    if (!/^https?:\/\/\S+$/i.test(u)) bad.push(i + 1); else out.push({ t, u });
+  });
+  return { out, bad };
+}
+
 $('mSave').addEventListener('click', async () => {
   const v = $('mValor').value.trim();
+  const comps = readComps();
+  if (comps.bad.length) { $('mErr').textContent = `El link ${comps.bad.join(', ')} no es válido: tiene que empezar con https://. Copialo desde la barra de direcciones del correo.`; $('mErr').hidden = false; return; }
   if (v && num(v) === null) { $('mErr').textContent = 'El valor tiene que ser un número, por ejemplo 125000.'; $('mErr').hidden = false; return; }
   if (!DEMO && !store('mt_clave') && !$('mClave').value) { $('mErr').textContent = 'Ingresá la clave de gestión para guardar.'; $('mErr').hidden = false; $('mClaveRow').hidden = false; return; }
   $('mSave').disabled = true; $('mSave').textContent = 'Guardando…';
   const ot = EDIT;
   const j = await save({ ot, estado: $('mEstado').dataset.v, asignado: $('mAsig').value.trim(), tipo: $('mTipo').dataset.v,
-    valor: v ? String(num(v)) : '', nota: $('mNota').value.trim(), clave: $('mClave').value || undefined });
+    valor: v ? String(num(v)) : '', nota: $('mNota').value.trim(), comprobantes: comps.out, clave: $('mClave').value || undefined });
   $('mSave').disabled = false; $('mSave').textContent = 'Guardar';
   if (j.ok) { closeModal(); toast(j.demo ? `${ot} actualizada (ejemplo, no se guarda)` : `${ot} guardada`); }
   else { $('mErr').textContent = j.error || 'No se pudo guardar.'; $('mErr').hidden = false; if (/clave/i.test(j.error || '')) $('mClaveRow').hidden = false; }
@@ -1183,6 +1264,12 @@ const PLAN_BASE = [
 let PLAN = [], REG = {}, PLAN_LIVE = false, SERVS = SERVICIOS_DEF.slice();
 let PVIEW = store('mt_pview') || (window.matchMedia && matchMedia('(max-width:640px)').matches ? 'mes' : 'anio');
 const today = () => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }; };
+const isoFecha = v => {
+  const t = String(v || '').trim(); let m;
+  if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  if ((m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return '';
+};
 const intOf = v => parseInt(String(v || '').replace(/\D/g, ''), 10) || 0;
 const mesesTxt = a => a.slice().sort((x, y) => x - y).map(m => MESES[m - 1]).join(', ');
 
@@ -1356,6 +1443,7 @@ function renderPlan() {
 async function planPost(body) {
   if (!PLAN_LIVE) return { ok: true, demo: true };
   if (!CONFIG.apiUrl) return { ok: false, error: 'Falta configurar apiUrl en el tablero para poder guardar.' };
+  if (!LIVE_OK) return { ok: false, error: 'Sin conexión con la planilla: el cambio no se guardó. Tocá «Actualizar» y probá de nuevo.' };
   const clave = body.clave || store('mt_clave') || '';
   try {
     const res = await fetch(CONFIG.apiUrl, { method: 'POST', body: JSON.stringify({ ...body, clave }) });
@@ -1373,6 +1461,11 @@ async function planPost(body) {
 
 async function guardarRegistro(reg, clave) {
   const j = await planPost({ action: 'plan_registro', registro: reg, clave });
+  if (j.ok && !j.demo) {
+    const r = REG[`${reg.id}|${reg.anio}|${reg.mes}`];
+    const esperado = reg.estado === 'Pendiente' && !reg.obs ? undefined : reg.estado;
+    if ((r ? r.estado : undefined) !== esperado) return { ok: false, error: 'La planilla respondió pero el registro no quedó guardado. Revisá que el script publicado sea la última versión.' };
+  }
   if (j.demo) {
     const k = `${reg.id}|${reg.anio}|${reg.mes}`;
     if (reg.estado === 'Pendiente' && !reg.obs) delete REG[k];
@@ -1383,7 +1476,13 @@ async function guardarRegistro(reg, clave) {
 }
 
 async function guardarTarea(tarea, servicios, clave) {
+  const antes = PLAN.length;
   const j = await planPost({ action: 'plan_tarea', tarea, servicios, clave });
+  if (j.ok && !j.demo) {
+    const okEdit = tarea.id ? PLAN.some(p => p.id === tarea.id && p.tarea === tarea.tarea && p.equipo === tarea.equipo && p.activa === (tarea.activa !== false) && mesesTxt(p.meses) === mesesTxt(tarea.meses))
+                            : PLAN.length === antes + servicios.length;
+    if (!okEdit) return { ok: false, error: 'La planilla respondió pero la tarea no quedó guardada. Revisá que el script publicado sea la última versión.' };
+  }
   if (j.demo) {
     const raw = t => ({ 'ID': t.id, 'Servicio': t.servicio, 'Categoría': t.categoria, 'Equipo o sector': t.equipo, 'Tarea': t.tarea,
       'Frecuencia': t.frecuencia, 'Meses': mesesTxt(t.meses), 'Responsable': t.responsable, 'Tipo': t.tipo,
@@ -1409,7 +1508,7 @@ function openReg(tid, m) {
   $('prSub').textContent = `${t.servicio} · ${t.equipo} · ${MESES[m - 1]} ${Y}`;
   const s = cellState(t, Y, m);
   setSeg('prEstado', REG_ESTADOS.includes(s) ? s : 'Pendiente');
-  $('prFecha').value = r.fecha ? r.fecha.split('/').reverse().join('-') : '';
+  $('prFecha').value = isoFecha(r.fecha);
   $('prQuien').value = r.realizo || '';
   $('prCosto').value = r.costo ? String(r.costo) : '';
   $('prObs').value = r.obs || '';
